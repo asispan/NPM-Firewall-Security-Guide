@@ -21,6 +21,19 @@ NPM handles only HTTP/HTTPS proxying, SSL termination, basic rate limiting, and 
 - **Low risk**: DDoS amplification
 
 ## VPS firewall rules
+
+#### Figuring out home/office ISP block
+I highly recommend using your home/office ISP block to enable primary ssh as we'd rarely have a dedicated static IP address to ourself to SSH from. To allow a subnet of IP addresses, you can do so using CIDR notation to specify a netmask. For example, if you want to allow all of the IP addresses ranging from 203.0.113.1 to 203.0.113.254 you would append 203.0.113.0/24 to the "Source" field in above code.
+
+First, get your public ip address
+```
+dig +short myip.opendns.com @resolver1.opendns.com
+```
+Then running the below will output the routed CIDR which is under the BGP Prefix section “AS | BGP Prefix | CC | Registry | Allocated”. The BGP Prefix is outputted and can be pasted into your firewall rule.
+```
+dig +short <your IP address>.origin.asn.cymru.com TXT 
+```
+
 Prioritize essential controls first, then add service-specific allows, and end with a default deny. Keep the rule order correct and verify after each change.
 
 ### SSH protection
@@ -28,7 +41,7 @@ Prioritize essential controls first, then add service-specific allows, and end w
 Rule Name: SSH-Primary
 Port: 22
 Protocol: TCP
-Source: 49.205.192.0/20
+Source: <your ISP's whole routed block/BGP Prefix>
 Action: ALLOW
 Priority: 1
 ```
